@@ -28,3 +28,28 @@ Minimum 1 day. Maximum 90 days unless changed from the repository settings page.
     # If true, the artifact will be archived (zipped) before uploading. If false, the artifact will be uploaded as-is without archiving. When `archive` is `false`, only a single file can be uploaded. The name of the file will be used as the artifact name (ignoring the `name` parameter).
 
     archive: # optional, default is true
+
+    name: Build APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - run: unzip -o attendance-apk-project.zip
+      - run: gradle assembleDebug
+        working-directory: apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: attendance-app-apk
+          path: apk/app/build/outputs/apk/debug/app-debug.apk
+
